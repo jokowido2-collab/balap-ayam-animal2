@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balap Ayam Edu — Name of Animal (2 Tim)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: clip;
+      font-family: var(--font-body);
+      background: linear-gradient(180deg, #dcfce7 0%, #fef9c3 48%, #ecfccb 100%);
+      color: #1e293b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    #app-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 1152px;
+      min-height: 100%;
+      margin: 0 auto;
+      padding: 10px 10px 16px 10px;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      #app-wrapper {
+        padding: 20px;
+        gap: 16px;
+      }
+    }
+
+    /* Garis finish kotak-kotak balap */
+    .checkered-finish {
+      background-image:
+        linear-gradient(45deg, #111827 25%, transparent 25%),
+        linear-gradient(-45deg, #111827 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111827 75%),
+        linear-gradient(-45deg, transparent 75%, #111827 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+      background-color: #ffffff;
+    }
+
+    /* Tekstur lintasan tanah */
+    .track-lane-red {
+      background: repeating-linear-gradient(
+        90deg,
+        #fde68a 0px,
+        #fde68a 34px,
+        #fcd34d 34px,
+        #fcd34d 36px
+      );
+      border-top: 2px dashed rgba(220, 38, 38, 0.45);
+      border-bottom: 2px dashed rgba(220, 38, 38, 0.45);
+    }
+
+    .track-lane-blue {
+      background: repeating-linear-gradient(
+        90deg,
+        #fde68a 0px,
+        #fde68a 34px,
+        #fcd34d 34px,
+        #fcd34d 36px
+      );
+      border-top: 2px dashed rgba(37, 99, 235, 0.45);
+      border-bottom: 2px dashed rgba(37, 99, 235, 0.45);
+    }
+
+    @keyframes chickenHop {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+      }
+      30% {
+        transform: translateY(-10px) rotate(7deg) scale(1.06);
+      }
+      60% {
+        transform: translateY(-3px) rotate(4deg) scale(1.02);
+      }
+    }
+
+    @keyframes chickenIdle {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-2px) rotate(1.5deg);
+      }
+    }
+
+    @keyframes popFeedback {
+      0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(6px);
+      }
+      18% {
+        opacity: 1;
+        transform: scale(1.02) translateY(0);
+      }
+      85% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.96) translateY(-4px);
+      }
+    }
+
+    .chicken-hop {
+      animation: chickenHop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chicken-idle {
+      animation: chickenIdle 2.2s ease-in-out infinite;
+    }
+
+    .feedback-toast {
+      animation: popFeedback 1.5s ease forwards;
+    }
+
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- Container Utama Game (Natural Flow, Anti-Clip di HP & Webview) -->
+  <div id="app-wrapper">
+
+    <!-- Header & Tombol Kontrol Utama -->
+    <header class="bg-white/95 rounded-2xl sm:rounded-3xl shadow-md border-2 border-amber-200 p-2.5 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+        <!-- Judul Game -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 flex items-center justify-center shadow border border-amber-500/30 shrink-0">
+            <span class="text-xl sm:text-3xl" aria-hidden="true">🐓</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h1 class="font-display text-base sm:text-2xl md:text-3xl font-bold text-slate-900 leading-tight">
+                Balap Ayam Edu
+              </h1>
+              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
+                NAME OF ANIMAL
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-sm text-slate-600 font-medium leading-snug">
+              2 Tim • 25 Soal • Jawab Benar Agar Ayam Melaju!
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Kontrol: Mulai, Reset, Layar Penuh, Suara -->
+        <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 w-full lg:w-auto">
+          <button
+            id="btn-start"
+            type="button"
+            class="btn-3d min-h-[44px] sm:min-h-[50px] px-2 sm:px-4 rounded-xl sm:rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-600 text-white font-display font-bold text-xs sm:text-base shadow-[0_3px_0_#047857] flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <span aria-hidden="true">▶️</span>
+            <span id="btn-start-label" class="truncate">Mulai</span>
+          </button>
+
+          <button
+            id="btn-reset"
+            type="button"
+            class="btn-3d min-h-[44px] sm:min-h-[50px] px-2 sm:px-4 rounded-xl sm:rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-bold text-xs sm:text-base shadow-[0_3px_0_#b45309] flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <span aria-hidden="true">🔄</span>
+            <span class="truncate">Reset</span>
+          </button>
+
+          <button
+            id="btn-fullscreen"
+            type="button"
+            class="btn-3d min-h-[44px] sm:min-h-[50px] px-2 sm:px-4 rounded-xl sm:rounded-2xl bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-600 text-white font-display font-bold text-xs sm:text-base shadow-[0_3px_0_#3730a3] flex items-center justify-center gap-1 cursor-pointer"
+            aria-label="Layar Penuh"
+          >
+            <span aria-hidden="true">⛶</span>
+            <span id="btn-fullscreen-label" class="truncate">Penuh</span>
+          </button>
+
+          <button
+            id="btn-sound"
+            type="button"
+            class="btn-3d min-h-[44px] sm:min-h-[50px] px-2 sm:px-3.5 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-bold text-xs sm:text-sm shadow-[0_3px_0_#cbd5e1] flex items-center justify-center gap-1 cursor-pointer"
+            aria-label="Toggle Efek Suara"
+            title="Efek Suara"
+          >
+            <span id="sound-icon" aria-hidden="true">🔊</span>
+            <span class="hidden sm:inline" id="sound-label">Suara</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner Pesan Sistem (tanpa alert) -->
+      <div id="system-banner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2">
+        <span id="system-banner-text"></span>
+        <button id="btn-close-banner" type="button" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs shrink-0 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+    </header>
+
+    <!-- Papan Skor 2 Tim & Nomor Soal -->
+    <section aria-label="Papan Skor Tim" class="grid grid-cols-2 md:grid-cols-11 gap-2 sm:gap-3 items-stretch">
+      <!-- Tim A (Merah) -->
+      <div id="card-team-a" class="col-span-1 md:col-span-5 bg-white rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 border-2 border-rose-300 shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shadow shrink-0 overflow-hidden">
+            <svg
+              viewBox="0 0 96 72"
+              class="w-8 h-6 sm:w-11 sm:h-9 drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]"
+              role="img"
+              aria-label="Ayam realistis Tim A menghadap ke kanan"
+            >
+              <defs>
+                <linearGradient id="badgeRealisticBodyGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+                  <stop offset="0%" stop-color="#c2410c" />
+                  <stop offset="45%" stop-color="#d97706" />
+                  <stop offset="82%" stop-color="#9a3412" />
+                  <stop offset="100%" stop-color="#451a03" />
+                </linearGradient>
+                <linearGradient id="badgeRealisticHackleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b" />
+                  <stop offset="55%" stop-color="#ea580c" />
+                  <stop offset="100%" stop-color="#9a3412" />
+                </linearGradient>
+                <linearGradient id="badgeRealisticTailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="55%" stop-color="#0f766e" />
+                  <stop offset="100%" stop-color="#064e3b" />
+                </linearGradient>
+              </defs>
+              <path d="M27 32 C13 13, 6 20, 16 33 C7 27, 4 36, 17 40 C8 40, 8 48, 21 46 C13 50, 17 57, 29 49 Z" fill="url(#badgeRealisticTailGrad)" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M25 35 C15 21, 11 26, 19 35" fill="none" stroke="#2dd4bf" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round" />
+              <path d="M42 52 L39 62 M39 62 L33 64 M39 62 L39 65 M39 62 L44 64" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M54 52 L59 62 M59 62 L53 64 M59 62 L59.5 65 M59 62 L64.5 64" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M26 36 C28 27, 41 25, 53 31 C61 35, 65 42, 61 49 C56 56, 39 57, 29 50 C25 47, 24 41, 26 36 Z" fill="url(#badgeRealisticBodyGrad)" stroke="#451a03" stroke-width="1.4" />
+              <path d="M33 36 C42 32, 54 35, 56 43 C51 50, 38 50, 31 43 C30 40, 31 38, 33 36 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+              <path d="M35 40 C42 39, 49 41, 53 44 M34 43 C41 43, 47 45, 50 47" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M52 35 C53 23, 57 16, 65 17 C72 18, 75 25, 71 33 C68 38, 60 39, 52 35 Z" fill="url(#badgeRealisticHackleGrad)" stroke="#7c2d12" stroke-width="1.3" />
+              <path d="M58 17 C57 9, 63 8, 63 14 C64 7, 70 8, 69 15 C71 10, 75 13, 72 19 C74 17, 75 20, 71 22 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M71 29 C73 33, 72 38, 69 38 C66 38, 66 33, 68 29 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+              <path d="M72 22 L85 25.5 L72 28.5 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.1" stroke-linejoin="round" />
+              <circle cx="67.5" cy="22" r="3.2" fill="#fef08a" stroke="#78350f" stroke-width="0.9" />
+              <circle cx="68.2" cy="22" r="1.7" fill="#0f172a" />
+              <circle cx="68.8" cy="21.3" r="0.7" fill="#ffffff" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="font-display text-xs sm:text-lg font-bold text-rose-700 truncate">TIM A</span>
+              <span id="badge-turn-a" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] sm:text-[11px] font-extrabold animate-pulse whitespace-nowrap">
+                GILIRAN
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-500 font-semibold truncate">
+              <span id="progress-text-a" class="text-rose-700 font-bold">0%</span> • Benar: <span id="correct-text-a" class="font-bold text-slate-700">0</span>
+            </p>
+          </div>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between shrink-0 bg-rose-50 border border-rose-200 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5">
+          <div class="text-[9px] sm:text-[11px] uppercase font-extrabold text-rose-600">Skor</div>
+          <div id="score-a" class="font-display text-lg sm:text-2xl font-bold text-rose-700 leading-none">0</div>
+        </div>
+      </div>
+
+      <!-- Status Soal Tengah -->
+      <div class="col-span-2 md:col-span-1 flex md:flex-col items-center justify-between md:justify-center bg-white/95 rounded-xl sm:rounded-2xl border-2 border-slate-200 px-3 py-1.5 text-center shadow-xs">
+        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Nomor Soal</span>
+        <span id="question-counter" class="font-display text-sm sm:text-lg font-bold text-slate-800">0/25</span>
+      </div>
+
+      <!-- Tim B (Biru) -->
+      <div id="card-team-b" class="col-span-1 md:col-span-5 bg-white rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 border-2 border-sky-300 shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow shrink-0 overflow-hidden">
+            <svg
+              viewBox="0 0 96 72"
+              class="w-8 h-6 sm:w-11 sm:h-9 drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]"
+              role="img"
+              aria-label="Ayam realistis Tim B menghadap ke kanan"
+            >
+              <path d="M27 32 C13 13, 6 20, 16 33 C7 27, 4 36, 17 40 C8 40, 8 48, 21 46 C13 50, 17 57, 29 49 Z" fill="url(#badgeRealisticTailGrad)" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M25 35 C15 21, 11 26, 19 35" fill="none" stroke="#2dd4bf" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round" />
+              <path d="M42 52 L39 62 M39 62 L33 64 M39 62 L39 65 M39 62 L44 64" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M54 52 L59 62 M59 62 L53 64 M59 62 L59.5 65 M59 62 L64.5 64" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M26 36 C28 27, 41 25, 53 31 C61 35, 65 42, 61 49 C56 56, 39 57, 29 50 C25 47, 24 41, 26 36 Z" fill="url(#badgeRealisticBodyGrad)" stroke="#451a03" stroke-width="1.4" />
+              <path d="M33 36 C42 32, 54 35, 56 43 C51 50, 38 50, 31 43 C30 40, 31 38, 33 36 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+              <path d="M35 40 C42 39, 49 41, 53 44 M34 43 C41 43, 47 45, 50 47" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round" />
+              <path d="M52 35 C53 23, 57 16, 65 17 C72 18, 75 25, 71 33 C68 38, 60 39, 52 35 Z" fill="url(#badgeRealisticHackleGrad)" stroke="#7c2d12" stroke-width="1.3" />
+              <path d="M58 17 C57 9, 63 8, 63 14 C64 7, 70 8, 69 15 C71 10, 75 13, 72 19 C74 17, 75 20, 71 22 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M71 29 C73 33, 72 38, 69 38 C66 38, 66 33, 68 29 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+              <path d="M72 22 L85 25.5 L72 28.5 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.1" stroke-linejoin="round" />
+              <circle cx="67.5" cy="22" r="3.2" fill="#fef08a" stroke="#78350f" stroke-width="0.9" />
+              <circle cx="68.2" cy="22" r="1.7" fill="#0f172a" />
+              <circle cx="68.8" cy="21.3" r="0.7" fill="#ffffff" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="font-display text-xs sm:text-lg font-bold text-sky-700 truncate">TIM B</span>
+              <span id="badge-turn-b" class="hidden px-1.5 py-0.5 rounded-full bg-sky-600 text-white text-[9px] sm:text-[11px] font-extrabold animate-pulse whitespace-nowrap">
+                GILIRAN
+              </span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-500 font-semibold truncate">
+              <span id="progress-text-b" class="text-sky-700 font-bold">0%</span> • Benar: <span id="correct-text-b" class="font-bold text-slate-700">0</span>
+            </p>
+          </div>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between shrink-0 bg-sky-50 border border-sky-200 rounded-xl px-2 py-1 sm:px-3 sm:py-1.5">
+          <div class="text-[9px] sm:text-[11px] uppercase font-extrabold text-sky-600">Skor</div>
+          <div id="score-b" class="font-display text-lg sm:text-2xl font-bold text-sky-700 leading-none">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Lintasan Balap 2 Jalur -->
+    <section aria-label="Lintasan Balap Ayam" class="bg-white rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-md overflow-hidden">
+      <!-- Bar Atas Lintasan -->
+      <div class="bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 text-white px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-1.5 text-[11px] sm:text-sm font-bold">
+        <span class="px-2 py-0.5 rounded-full bg-white/20 whitespace-nowrap">🚩 START</span>
+        <span id="race-status-pill" class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-extrabold text-[10px] sm:text-xs truncate">
+          SIAP MULAI
+        </span>
+        <span class="px-2 py-0.5 rounded-full bg-white/20 whitespace-nowrap">🏁 FINISH</span>
+      </div>
+
+      <!-- Lintasan 2 Jalur -->
+      <div class="relative p-2 sm:p-4 space-y-2 bg-gradient-to-b from-lime-100/70 to-emerald-100/60 overflow-hidden">
+        <!-- Garis Finish Vertikal di Kanan -->
+        <div
+          aria-hidden="true"
+          class="checkered-finish absolute top-2 bottom-2 right-2 sm:top-3 sm:bottom-3 sm:right-5 w-3.5 sm:w-6 rounded border-2 border-slate-900 z-10 pointer-events-none"
+        ></div>
+
+        <!-- Jalur Tim A -->
+        <div class="relative h-14 sm:h-22 rounded-xl sm:rounded-2xl track-lane-red overflow-hidden shadow-inner flex items-center pr-6 sm:pr-12 pl-1.5 min-w-0">
+          <div class="z-10 mr-1.5 px-1.5 py-0.5 sm:py-1 rounded-lg bg-rose-600 text-white font-display font-bold text-[10px] sm:text-xs shadow shrink-0">
+            TIM A
+          </div>
+
+          <div class="relative flex-1 h-full flex items-center min-w-0">
+            <div
+              id="chicken-a"
+              style="left: 0%;"
+              class="chicken-idle absolute -translate-x-1/2 transition-all duration-500 ease-out flex flex-col items-center z-20"
+            >
+              <span class="text-[8px] sm:text-[10px] font-extrabold px-1 py-0.5 rounded bg-rose-600 text-white shadow leading-none">
+                A
+              </span>
+              <svg
+                viewBox="0 0 96 72"
+                class="w-10 h-8 sm:w-15 sm:h-12 drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]"
+                role="img"
+                aria-label="Ayam realistis Tim A menghadap ke kanan"
+              >
+                <defs>
+                  <linearGradient id="realisticBodyGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+                    <stop offset="0%" stop-color="#c2410c" />
+                    <stop offset="45%" stop-color="#d97706" />
+                    <stop offset="82%" stop-color="#9a3412" />
+                    <stop offset="100%" stop-color="#451a03" />
+                  </linearGradient>
+                  <linearGradient id="realisticHackleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="55%" stop-color="#ea580c" />
+                    <stop offset="100%" stop-color="#9a3412" />
+                  </linearGradient>
+                  <linearGradient id="realisticTailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="55%" stop-color="#0f766e" />
+                    <stop offset="100%" stop-color="#064e3b" />
+                  </linearGradient>
+                </defs>
+                <path d="M27 32 C13 13, 6 20, 16 33 C7 27, 4 36, 17 40 C8 40, 8 48, 21 46 C13 50, 17 57, 29 49 Z" fill="url(#realisticTailGrad)" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+                <path d="M25 35 C15 21, 11 26, 19 35" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.45" stroke-linecap="round" />
+                <path d="M24 41 C14 35, 11 41, 20 43" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.5" stroke-linecap="round" />
+                <path d="M42 52 L39 62 M39 62 L33 64 M39 62 L39 65 M39 62 L44 64" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M42 54 L39.8 54 M41.5 57.5 L39.4 57.5" stroke="#92400e" stroke-width="1.1" stroke-linecap="round" />
+                <path d="M54 52 L59 62 M59 62 L53 64 M59 62 L59.5 65 M59 62 L64.5 64" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M54.5 54.5 L56.8 54.5 M56.5 58 L58.8 58" stroke="#92400e" stroke-width="1.1" stroke-linecap="round" />
+                <path d="M26 36 C28 27, 41 25, 53 31 C61 35, 65 42, 61 49 C56 56, 39 57, 29 50 C25 47, 24 41, 26 36 Z" fill="url(#realisticBodyGrad)" stroke="#451a03" stroke-width="1.4" />
+                <path d="M36 47 C39 49, 43 49, 46 47 M43 51 C47 53, 52 52, 55 49" fill="none" stroke="#fde68a" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round" />
+                <path d="M33 36 C42 32, 54 35, 56 43 C51 50, 38 50, 31 43 C30 40, 31 38, 33 36 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+                <path d="M35 40 C42 39, 49 41, 53 44 M34 43 C41 43, 47 45, 50 47" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" />
+                <path d="M52 35 C53 23, 57 16, 65 17 C72 18, 75 25, 71 33 C68 38, 60 39, 52 35 Z" fill="url(#realisticHackleGrad)" stroke="#7c2d12" stroke-width="1.3" />
+                <path d="M57 23 C61 22, 65 23, 68 25 M56 28 C61 27, 65 28, 68 30 M55 32 C60 32, 64 33, 66 35" fill="none" stroke="#fef08a" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round" />
+                <path d="M58 17 C57 9, 63 8, 63 14 C64 7, 70 8, 69 15 C71 10, 75 13, 72 19 C74 17, 75 20, 71 22 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round" />
+                <path d="M71 29 C73 33, 72 38, 69 38 C66 38, 66 33, 68 29 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+                <path d="M72 22 L85 25.5 L72 28.5 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.1" stroke-linejoin="round" />
+                <line x1="72" y1="25.5" x2="82" y2="25.5" stroke="#92400e" stroke-width="1" />
+                <circle cx="67.5" cy="22" r="3.2" fill="#fef08a" stroke="#78350f" stroke-width="0.9" />
+                <circle cx="68.2" cy="22" r="1.7" fill="#0f172a" />
+                <circle cx="68.8" cy="21.3" r="0.7" fill="#ffffff" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jalur Tim B -->
+        <div class="relative h-14 sm:h-22 rounded-xl sm:rounded-2xl track-lane-blue overflow-hidden shadow-inner flex items-center pr-6 sm:pr-12 pl-1.5 min-w-0">
+          <div class="z-10 mr-1.5 px-1.5 py-0.5 sm:py-1 rounded-lg bg-sky-600 text-white font-display font-bold text-[10px] sm:text-xs shadow shrink-0">
+            TIM B
+          </div>
+
+          <div class="relative flex-1 h-full flex items-center min-w-0">
+            <div
+              id="chicken-b"
+              style="left: 0%;"
+              class="chicken-idle absolute -translate-x-1/2 transition-all duration-500 ease-out flex flex-col items-center z-20"
+            >
+              <span class="text-[8px] sm:text-[10px] font-extrabold px-1 py-0.5 rounded bg-sky-600 text-white shadow leading-none">
+                B
+              </span>
+              <svg
+                viewBox="0 0 96 72"
+                class="w-10 h-8 sm:w-15 sm:h-12 drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]"
+                role="img"
+                aria-label="Ayam realistis Tim B menghadap ke kanan"
+              >
+                <path d="M27 32 C13 13, 6 20, 16 33 C7 27, 4 36, 17 40 C8 40, 8 48, 21 46 C13 50, 17 57, 29 49 Z" fill="url(#realisticTailGrad)" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" />
+                <path d="M25 35 C15 21, 11 26, 19 35" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.45" stroke-linecap="round" />
+                <path d="M24 41 C14 35, 11 41, 20 43" fill="none" stroke="#2dd4bf" stroke-width="1.2" stroke-opacity="0.5" stroke-linecap="round" />
+                <path d="M42 52 L39 62 M39 62 L33 64 M39 62 L39 65 M39 62 L44 64" stroke="#d97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M42 54 L39.8 54 M41.5 57.5 L39.4 57.5" stroke="#92400e" stroke-width="1.1" stroke-linecap="round" />
+                <path d="M54 52 L59 62 M59 62 L53 64 M59 62 L59.5 65 M59 62 L64.5 64" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M54.5 54.5 L56.8 54.5 M56.5 58 L58.8 58" stroke="#92400e" stroke-width="1.1" stroke-linecap="round" />
+                <path d="M26 36 C28 27, 41 25, 53 31 C61 35, 65 42, 61 49 C56 56, 39 57, 29 50 C25 47, 24 41, 26 36 Z" fill="url(#realisticBodyGrad)" stroke="#451a03" stroke-width="1.4" />
+                <path d="M36 47 C39 49, 43 49, 46 47 M43 51 C47 53, 52 52, 55 49" fill="none" stroke="#fde68a" stroke-width="1.1" stroke-opacity="0.45" stroke-linecap="round" />
+                <path d="M33 36 C42 32, 54 35, 56 43 C51 50, 38 50, 31 43 C30 40, 31 38, 33 36 Z" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+                <path d="M35 40 C42 39, 49 41, 53 44 M34 43 C41 43, 47 45, 50 47" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" />
+                <path d="M52 35 C53 23, 57 16, 65 17 C72 18, 75 25, 71 33 C68 38, 60 39, 52 35 Z" fill="url(#realisticHackleGrad)" stroke="#7c2d12" stroke-width="1.3" />
+                <path d="M57 23 C61 22, 65 23, 68 25 M56 28 C61 27, 65 28, 68 30 M55 32 C60 32, 64 33, 66 35" fill="none" stroke="#fef08a" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round" />
+                <path d="M58 17 C57 9, 63 8, 63 14 C64 7, 70 8, 69 15 C71 10, 75 13, 72 19 C74 17, 75 20, 71 22 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round" />
+                <path d="M71 29 C73 33, 72 38, 69 38 C66 38, 66 33, 68 29 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.1" />
+                <path d="M72 22 L85 25.5 L72 28.5 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.1" stroke-linejoin="round" />
+                <line x1="72" y1="25.5" x2="82" y2="25.5" stroke="#92400e" stroke-width="1" />
+                <circle cx="67.5" cy="22" r="3.2" fill="#fef08a" stroke="#78350f" stroke-width="0.9" />
+                <circle cx="68.2" cy="22" r="1.7" fill="#0f172a" />
+                <circle cx="68.8" cy="21.3" r="0.7" fill="#ffffff" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast Umpan Balik Jawaban -->
+    <div id="feedback-container" class="pointer-events-none fixed inset-x-0 top-14 sm:top-24 z-40 flex justify-center px-3"></div>
+
+    <!-- Panel Soal Pilihan Ganda -->
+    <main id="question-panel" aria-label="Panel Soal Pilihan Ganda" class="bg-white rounded-2xl sm:rounded-3xl border-2 border-amber-300 shadow-md p-3 sm:p-6">
+      <!-- Keadaan Sebelum Mulai -->
+      <div id="state-lobby" class="text-center py-3 sm:py-7 px-1 max-w-2xl mx-auto">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm mb-2">
+          <span aria-hidden="true">🐾</span>
+          <span>25 Soal Bahasa Inggris: Name of Animal</span>
+        </div>
+        <h2 class="font-display text-lg sm:text-3xl font-bold text-slate-900 mb-1.5">
+          Siap Memulai Balap Ayam?
+        </h2>
+        <p class="text-slate-600 text-xs sm:text-base mb-4 sm:mb-6 leading-relaxed">
+          Tim A dan Tim B menjawab soal <strong>Name of Animal</strong> secara bergiliran. Jawaban benar memberi <strong>+10 poin</strong> dan membuat ayam maju <strong>+10%</strong> menuju garis finish!
+        </p>
+        <button
+          id="btn-lobby-start"
+          type="button"
+          class="btn-3d min-h-[48px] sm:min-h-[54px] w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-600 text-white font-display font-bold text-sm sm:text-xl shadow-[0_4px_0_#047857] inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span aria-hidden="true">🚀</span>
+          <span>Mulai Balapan Sekarang</span>
+        </button>
+      </div>
+
+      <!-- Keadaan Sedang Bermain -->
+      <div id="state-playing" class="hidden min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-100">
+          <div id="active-turn-banner" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-100 text-rose-800 font-display font-bold text-xs sm:text-base">
+            <span aria-hidden="true">🎯</span>
+            <span id="active-turn-text">Giliran Tim A (Merah)</span>
+          </div>
+          <span id="question-type-badge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold text-[11px] sm:text-sm">
+            Clue & Description
+          </span>
+        </div>
+
+        <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-amber-200/80 rounded-xl sm:rounded-2xl p-3 sm:p-5 mb-3 sm:mb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+            <div id="question-clue-box" class="w-12 h-12 sm:w-18 sm:h-18 rounded-xl bg-white border-2 border-amber-200 shadow-xs flex items-center justify-center text-2xl sm:text-4xl shrink-0 mx-auto sm:mx-0">
+              🐘
+            </div>
+            <div class="flex-1 text-center sm:text-left min-w-0">
+              <div id="question-subtitle" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">
+                Question #1
+              </div>
+              <h2 id="question-text" class="font-display text-base sm:text-2xl font-bold text-slate-900 leading-snug">
+                Pertanyaan akan tampil di sini...
+              </h2>
+              <p id="question-translation" class="mt-1 text-xs sm:text-lg font-semibold leading-snug" style="font-style: italic; color: #dc2626;">
+                Terjemahan bahasa Indonesia akan tampil di sini...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Opsi Jawaban -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4"></div>
+
+        <!-- Penjelasan & Tombol Lanjut -->
+        <div id="explanation-box" class="hidden mt-3 sm:mt-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <span class="font-extrabold text-slate-900">Catatan Kosakata: </span>
+            <span id="explanation-text"></span>
+          </div>
+          <button
+            id="btn-next-question"
+            type="button"
+            class="btn-3d min-h-[46px] w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-b from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-900 text-white font-display font-bold text-sm shadow-[0_3px_0_#020617] shrink-0 cursor-pointer"
+          >
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Keadaan Pemenang / Selesai -->
+      <div id="state-finished" class="hidden text-center py-3 sm:py-7 px-1 max-w-2xl mx-auto">
+        <div class="text-4xl sm:text-6xl mb-2" aria-hidden="true">🏆</div>
+        <div id="winner-badge" class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm mb-2">
+          HASIL PERTANDINGAN
+        </div>
+        <h2 id="winner-title" class="font-display text-xl sm:text-4xl font-bold text-slate-900 mb-1.5">
+          Tim A Menang!
+        </h2>
+        <p id="winner-subtitle" class="text-slate-600 text-xs sm:text-base mb-4">
+          Selamat atas kerja sama tim yang hebat dalam mempelajari kosakata hewan berbahasa Inggris!
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto mb-5">
+          <div class="rounded-xl bg-rose-50 border-2 border-rose-200 p-2.5">
+            <div class="text-[10px] sm:text-xs font-extrabold text-rose-700">TIM A (MERAH)</div>
+            <div id="final-score-a" class="font-display text-lg sm:text-2xl font-bold text-rose-800">0 pts</div>
+            <div id="final-pos-a" class="text-[10px] sm:text-xs font-semibold text-rose-600">Posisi: 0%</div>
+          </div>
+          <div class="rounded-xl bg-sky-50 border-2 border-sky-200 p-2.5">
+            <div class="text-[10px] sm:text-xs font-extrabold text-sky-700">TIM B (BIRU)</div>
+            <div id="final-score-b" class="font-display text-lg sm:text-2xl font-bold text-sky-800">0 pts</div>
+            <div id="final-pos-b" class="text-[10px] sm:text-xs font-semibold text-sky-600">Posisi: 0%</div>
+          </div>
+        </div>
+
+        <button
+          id="btn-play-again"
+          type="button"
+          class="btn-3d min-h-[48px] sm:min-h-[52px] w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-600 text-white font-display font-bold text-sm sm:text-lg shadow-[0_4px_0_#047857] inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span aria-hidden="true">🔄</span>
+          <span>Main Lagi (Acak Soal)</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Kredit Pencipta di Bagian Bawah -->
+    <footer class="bg-white/90 rounded-xl sm:rounded-2xl border border-amber-200/90 px-3 py-2.5 text-center shadow-xs">
+      <p class="text-xs sm:text-sm font-semibold text-slate-700">
+        Created by Joko W © GMES English Jogja
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Bank 25 Soal Pilihan Ganda Bahasa Inggris: "Name of Animal"
+     */
+    const ANIMAL_QUESTIONS = [
+      {
+        id: 1,
+        category: "Emoji Clue",
+        clue: "🐘",
+        question: "Look at the picture clue. What is the English name of this large land animal with a long trunk?",
+        translation: "Lihat petunjuk gambarnya. Apa nama bahasa Inggris dari hewan darat besar berbelalai panjang ini?",
+        options: ["Elephant", "Hippopotamus", "Rhinoceros", "Camel"],
+        answerIndex: 0,
+        explanation: "Elephant = gajah, memiliki belalai panjang (long trunk) dan telinga besar."
+      },
+      {
+        id: 2,
+        category: "Physical Trait",
+        clue: "🦒",
+        question: "Which animal has the longest neck so it can eat leaves from tall trees?",
+        translation: "Hewan manakah yang memiliki leher terpanjang sehingga bisa memakan daun dari pohon yang tinggi?",
+        options: ["Zebra", "Giraffe", "Kangaroo", "Ostrich"],
+        answerIndex: 1,
+        explanation: "Giraffe = jerapah, terkenal dengan lehernya yang sangat panjang."
+      },
+      {
+        id: 3,
+        category: "Habitat & Trait",
+        clue: "🐊",
+        question: "This large reptile lives in rivers and wetlands, has sharp teeth, and is called a...",
+        translation: "Reptil besar ini hidup di sungai dan lahan basah, memiliki gigi tajam, dan disebut...",
+        options: ["Turtle", "Crocodile", "Chameleon", "Hedgehog"],
+        answerIndex: 1,
+        explanation: "Crocodile = buaya, hewan reptil air tawar dengan rahang dan gigi tajam."
+      },
+      {
+        id: 4,
+        category: "Australian Animal",
+        clue: "🦘",
+        question: "Which animal from Australia hops on strong back legs and carries its baby in a pouch?",
+        translation: "Hewan dari Australia manakah yang melompat dengan kaki belakang yang kuat dan membawa anaknya di kantong?",
+        options: ["Koala", "Kangaroo", "Badger", "Squirrel"],
+        answerIndex: 1,
+        explanation: "Kangaroo = kanguru, memiliki kantong (pouch) untuk membawa anaknya."
+      },
+      {
+        id: 5,
+        category: "Bird & Climate",
+        clue: "🐧",
+        question: "This black-and-white bird cannot fly, loves cold ice, and is a great swimmer. What is it?",
+        translation: "Burung hitam-putih ini tidak bisa terbang, menyukai es yang dingin, dan perenang yang hebat. Apakah itu?",
+        options: ["Owl", "Flamingo", "Penguin", "Peacock"],
+        answerIndex: 2,
+        explanation: "Penguin = penguin, burung yang pandai berenang di daerah dingin."
+      },
+      {
+        id: 6,
+        category: "Nocturnal Bird",
+        clue: "🦉",
+        question: "Which bird is mostly active at night, has big round eyes, and says 'hoot'?",
+        translation: "Burung manakah yang sebagian besar aktif pada malam hari, bermata bulat besar, dan berbunyi 'hoot'?",
+        options: ["Owl", "Rooster", "Ostrich", "Flamingo"],
+        answerIndex: 0,
+        explanation: "Owl = burung hantu, hewan nokturnal yang aktif pada malam hari."
+      },
+      {
+        id: 7,
+        category: "Marine Mammal",
+        clue: "🐬",
+        question: "Look at the clue. What friendly, intelligent sea mammal loves to jump above the waves?",
+        translation: "Lihat petunjuknya. Mamalia laut yang ramah dan cerdas apakah yang suka melompat di atas ombak?",
+        options: ["Jellyfish", "Seahorse", "Dolphin", "Turtle"],
+        answerIndex: 2,
+        explanation: "Dolphin = lumba-lumba, mamalia laut yang cerdas dan ramah."
+      },
+      {
+        id: 8,
+        category: "Speed & Spot",
+        clue: "🐆",
+        question: "Which spotted big cat is famous as the fastest running land animal in the world?",
+        translation: "Kucing besar tutul manakah yang terkenal sebagai hewan darat tercepat yang berlari di dunia?",
+        options: ["Cheetah", "Wolf", "Badger", "Camel"],
+        answerIndex: 0,
+        explanation: "Cheetah = citah, hewan darat tercepat di dunia."
+      },
+      {
+        id: 9,
+        category: "Stripes Pattern",
+        clue: "🦓",
+        question: "Which animal looks like a horse with black-and-white stripes all over its body?",
+        translation: "Hewan manakah yang tampak seperti kuda dengan belang hitam-putih di seluruh tubuhnya?",
+        options: ["Zebra", "Giraffe", "Cheetah", "Kangaroo"],
+        answerIndex: 0,
+        explanation: "Zebra = zebra, memiliki pola belang hitam dan putih."
+      },
+      {
+        id: 10,
+        category: "Desert Animal",
+        clue: "🐪",
+        question: "Which animal can survive a long time in the hot desert and has hump(s) on its back?",
+        translation: "Hewan manakah yang dapat bertahan lama di gurun yang panas dan memiliki punuk di punggungnya?",
+        options: ["Elephant", "Camel", "Koala", "Hedgehog"],
+        answerIndex: 1,
+        explanation: "Camel = unta, hewan gurun yang memiliki punuk (hump)."
+      },
+      {
+        id: 11,
+        category: "Tree & Tail",
+        clue: "🐿️",
+        question: "This small furry animal climbs trees quickly, likes nuts, and has a bushy tail. It is a...",
+        translation: "Hewan kecil berbulu ini memanjat pohon dengan cepat, menyukai kacang, dan memiliki ekor lebat. Hewan ini adalah...",
+        options: ["Squirrel", "Bat", "Hedgehog", "Seahorse"],
+        answerIndex: 0,
+        explanation: "Squirrel = tupai, hewan kecil berekor lebat yang lincah memanjat pohon."
+      },
+      {
+        id: 12,
+        category: "Colorful Bird",
+        clue: "🦚",
+        question: "Which bird is famous for spreading its large, colorful tail feathers like a fan?",
+        translation: "Burung manakah yang terkenal karena membentangkan bulu ekornya yang besar dan berwarna-warni seperti kipas?",
+        options: ["Peacock", "Owl", "Penguin", "Ostrich"],
+        answerIndex: 0,
+        explanation: "Peacock = merak, burung dengan bulu ekor indah yang dapat dimekarkan."
+      },
+      {
+        id: 13,
+        category: "Defense Spines",
+        clue: "🦔",
+        question: "This small animal rolls into a ball and uses sharp spines on its back to protect itself. What is it?",
+        translation: "Hewan kecil ini menggulung menjadi bola dan menggunakan duri tajam di punggungnya untuk melindungi diri. Apakah itu?",
+        options: ["Koala", "Hedgehog", "Wolf", "Bat"],
+        answerIndex: 1,
+        explanation: "Hedgehog = landak kecil, melindungi diri dengan duri di punggungnya."
+      },
+      {
+        id: 14,
+        category: "Shell Animal",
+        clue: "🐢",
+        question: "Look at the clue. What slow-moving reptile carries a hard shell on its back?",
+        translation: "Lihat petunjuknya. Reptil bergerak lambat apakah yang membawa tempurung keras di punggungnya?",
+        options: ["Crocodile", "Turtle", "Chameleon", "Jellyfish"],
+        answerIndex: 1,
+        explanation: "Turtle = penyu / kura-kura, memiliki tempurung keras pelindung tubuh."
+      },
+      {
+        id: 15,
+        category: "Pink Bird",
+        clue: "🦩",
+        question: "Which tall wading bird often has pink feathers and stands on one leg?",
+        translation: "Burung perandai bertubuh tinggi manakah yang sering berbulu merah muda dan berdiri dengan satu kaki?",
+        options: ["Flamingo", "Peacock", "Rooster", "Owl"],
+        answerIndex: 0,
+        explanation: "Flamingo = flamingo, burung berbulu merah muda dengan kaki jenjang."
+      },
+      {
+        id: 16,
+        category: "Flying Mammal",
+        clue: "🦇",
+        question: "Which is the ONLY mammal capable of true, sustained flight?",
+        translation: "Mamalia manakah yang merupakan SATU-SATUNYA mamalia yang mampu terbang sejati secara berkelanjutan?",
+        options: ["Squirrel", "Bat", "Penguin", "Ostrich"],
+        answerIndex: 1,
+        explanation: "Bat = kelelawar, satu-satunya mamalia yang bisa terbang sejati."
+      },
+      {
+        id: 17,
+        category: "Eucalyptus Lover",
+        clue: "🐨",
+        question: "This cute gray animal lives in eucalyptus trees and looks like a small bear. It is a...",
+        translation: "Hewan abu-abu yang lucu ini hidup di pohon ekaliptus dan tampak seperti beruang kecil. Hewan ini adalah...",
+        options: ["Koala", "Badger", "Wolf", "Camel"],
+        answerIndex: 0,
+        explanation: "Koala = koala, hewan asli Australia yang suka memakan daun ekaliptus."
+      },
+      {
+        id: 18,
+        category: "Pack Hunter",
+        clue: "🐺",
+        question: "Which wild canine animal often hunts in a pack and howls at night?",
+        translation: "Hewan liar sejenis anjing manakah yang sering berburu dalam kawanan dan melolong di malam hari?",
+        options: ["Wolf", "Cheetah", "Hedgehog", "Squirrel"],
+        answerIndex: 0,
+        explanation: "Wolf = serigala, hewan karnivora yang sering hidup berkelompok (pack)."
+      },
+      {
+        id: 19,
+        category: "Farmyard Bird",
+        clue: "🐓",
+        question: "In English, what do we call an adult male chicken that crows in the morning?",
+        translation: "Dalam bahasa Inggris, apa sebutan untuk ayam jantan dewasa yang berkokok di pagi hari?",
+        options: ["Hen", "Rooster", "Owl", "Flamingo"],
+        answerIndex: 1,
+        explanation: "Rooster = ayam jantan (sedangkan ayam betina disebut hen)."
+      },
+      {
+        id: 20,
+        category: "Giant Bird",
+        clue: "🐦",
+        question: "Which giant flightless bird is the largest and heaviest living bird in the world?",
+        translation: "Burung raksasa tidak bisa terbang manakah yang merupakan burung hidup terbesar dan terberat di dunia?",
+        options: ["Ostrich", "Peacock", "Bat", "Penguin"],
+        answerIndex: 0,
+        explanation: "Ostrich = burung unta, burung terbesar di dunia yang tidak dapat terbang."
+      },
+      {
+        id: 21,
+        category: "Ocean Creature",
+        clue: "🪼",
+        question: "This soft, umbrella-shaped sea animal has tentacles and no bones. What is it?",
+        translation: "Hewan laut yang lunak dan berbentuk seperti payung ini memiliki tentakel dan tidak bertulang. Apakah itu?",
+        options: ["Seahorse", "Jellyfish", "Dolphin", "Turtle"],
+        answerIndex: 1,
+        explanation: "Jellyfish = ubur-ubur, hewan laut bertubuh lunak seperti jeli."
+      },
+      {
+        id: 22,
+        category: "Tiny Sea Fish",
+        clue: "🐴",
+        question: "Look at the clue. What small marine fish has a head shaped like a horse?",
+        translation: "Lihat petunjuknya. Ikan laut kecil apakah yang memiliki kepala berbentuk seperti kuda?",
+        options: ["Seahorse", "Dolphin", "Jellyfish", "Zebra"],
+        answerIndex: 0,
+        explanation: "Seahorse = kuda laut, ikan kecil unik dengan kepala menyerupai kuda."
+      },
+      {
+        id: 23,
+        category: "Color-Changing Lizard",
+        clue: "🦎",
+        question: "Which lizard is famous for changing its skin color to blend with its surroundings?",
+        translation: "Kadal manakah yang terkenal karena mengubah warna kulitnya agar menyatu dengan lingkungannya?",
+        options: ["Crocodile", "Chameleon", "Turtle", "Badger"],
+        answerIndex: 1,
+        explanation: "Chameleon = bunglon, reptil yang dapat mengubah warna kulitnya."
+      },
+      {
+        id: 24,
+        category: "Burrowing Mammal",
+        clue: "🦡",
+        question: "Which short-legged mammal has a black-and-white striped face and digs burrows?",
+        translation: "Mamalia berkaki pendek manakah yang memiliki wajah belang hitam-putih dan menggali liang?",
+        options: ["Badger", "Koala", "Giraffe", "Cheetah"],
+        answerIndex: 0,
+        explanation: "Badger = luwak / badger, mamalia penggali lubang dengan wajah belang."
+      },
+      {
+        id: 25,
+        category: "Horned Giant",
+        clue: "🦏",
+        question: "Which massive herbivore has thick skin and one or two horns on its nose?",
+        translation: "Herbivora raksasa manakah yang berkulit tebal dan memiliki satu atau dua cula di hidungnya?",
+        options: ["Elephant", "Rhinoceros", "Camel", "Crocodile"],
+        answerIndex: 1,
+        explanation: "Rhinoceros = badak, hewan besar berkulit tebal dengan cula di hidungnya."
+      }
+    ];
+
+    /**
+     * Web Audio API Sound Effects
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          return this.ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      playTone(freq, duration, type = "sine", delay = 0, gainPeak = 0.14) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Abaikan error audio pada browser yang membatasi
+        }
+      }
+
+      playCorrect() {
+        this.playTone(523.25, 0.12, "triangle", 0, 0.16);
+        this.playTone(659.25, 0.12, "triangle", 0.09, 0.16);
+        this.playTone(783.99, 0.22, "triangle", 0.18, 0.18);
+      }
+
+      playWrong() {
+        this.playTone(260, 0.18, "sawtooth", 0, 0.11);
+        this.playTone(195, 0.25, "sawtooth", 0.14, 0.11);
+      }
+
+      playWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, idx === notes.length - 1 ? 0.45 : 0.14, "triangle", idx * 0.12, 0.18);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    const FINISH_STEPS = 10;
+    const POINTS_PER_CORRECT = 10;
+
+    const state = {
+      status: "lobby",
+      currentTeam: "A",
+      deck: [],
+      questionIndex: 0,
+      answeredCurrent: false,
+      scoreA: 0,
+      scoreB: 0,
+      progressA: 0,
+      progressB: 0,
+      correctA: 0,
+      correctB: 0
+    };
+
+    const el = {
+      btnStart: document.getElementById("btn-start"),
+      btnStartLabel: document.getElementById("btn-start-label"),
+      btnLobbyStart: document.getElementById("btn-lobby-start"),
+      btnPlayAgain: document.getElementById("btn-play-again"),
+      btnReset: document.getElementById("btn-reset"),
+      btnFullscreen: document.getElementById("btn-fullscreen"),
+      btnFullscreenLabel: document.getElementById("btn-fullscreen-label"),
+      btnSound: document.getElementById("btn-sound"),
+      soundIcon: document.getElementById("sound-icon"),
+      soundLabel: document.getElementById("sound-label"),
+
+      systemBanner: document.getElementById("system-banner"),
+      systemBannerText: document.getElementById("system-banner-text"),
+      btnCloseBanner: document.getElementById("btn-close-banner"),
+
+      cardTeamA: document.getElementById("card-team-a"),
+      cardTeamB: document.getElementById("card-team-b"),
+      badgeTurnA: document.getElementById("badge-turn-a"),
+      badgeTurnB: document.getElementById("badge-turn-b"),
+      scoreA: document.getElementById("score-a"),
+      scoreB: document.getElementById("score-b"),
+      progressTextA: document.getElementById("progress-text-a"),
+      progressTextB: document.getElementById("progress-text-b"),
+      correctTextA: document.getElementById("correct-text-a"),
+      correctTextB: document.getElementById("correct-text-b"),
+      questionCounter: document.getElementById("question-counter"),
+      raceStatusPill: document.getElementById("race-status-pill"),
+
+      chickenA: document.getElementById("chicken-a"),
+      chickenB: document.getElementById("chicken-b"),
+      feedbackContainer: document.getElementById("feedback-container"),
+
+      questionPanel: document.getElementById("question-panel"),
+      stateLobby: document.getElementById("state-lobby"),
+      statePlaying: document.getElementById("state-playing"),
+      stateFinished: document.getElementById("state-finished"),
+
+      activeTurnBanner: document.getElementById("active-turn-banner"),
+      activeTurnText: document.getElementById("active-turn-text"),
+      questionTypeBadge: document.getElementById("question-type-badge"),
+      questionClueBox: document.getElementById("question-clue-box"),
+      questionSubtitle: document.getElementById("question-subtitle"),
+      questionText: document.getElementById("question-text"),
+      questionTranslation: document.getElementById("question-translation"),
+      optionsGrid: document.getElementById("options-grid"),
+      explanationBox: document.getElementById("explanation-box"),
+      explanationText: document.getElementById("explanation-text"),
+      btnNextQuestion: document.getElementById("btn-next-question"),
+
+      winnerBadge: document.getElementById("winner-badge"),
+      winnerTitle: document.getElementById("winner-title"),
+      winnerSubtitle: document.getElementById("winner-subtitle"),
+      finalScoreA: document.getElementById("final-score-a"),
+      finalScoreB: document.getElementById("final-score-b"),
+      finalPosA: document.getElementById("final-pos-a"),
+      finalPosB: document.getElementById("final-pos-b")
+    };
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showBanner(message) {
+      el.systemBannerText.textContent = message;
+      el.systemBanner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      el.systemBanner.classList.add("hidden");
+    }
+
+    function showFeedbackToast(text, isSuccess) {
+      el.feedbackContainer.innerHTML = "";
+      const toast = document.createElement("div");
+      toast.className = `feedback-toast px-4 py-2.5 rounded-2xl shadow-xl border-2 font-display font-bold text-xs sm:text-base flex items-center gap-2 ${
+        isSuccess
+          ? "bg-emerald-600 text-white border-emerald-300"
+          : "bg-rose-600 text-white border-rose-300"
+      }`;
+      toast.textContent = text;
+      el.feedbackContainer.appendChild(toast);
+    }
+
+    function triggerChickenHop(team) {
+      const chickenEl = team === "A" ? el.chickenA : el.chickenB;
+      chickenEl.classList.remove("chicken-hop");
+      void chickenEl.offsetWidth;
+      chickenEl.classList.add("chicken-hop");
+    }
+
+    function startNewRace() {
+      sound.ensureContext();
+      hideBanner();
+
+      state.status = "playing";
+      state.currentTeam = "A";
+      state.deck = shuffleArray(ANIMAL_QUESTIONS);
+      state.questionIndex = 0;
+      state.answeredCurrent = false;
+      state.scoreA = 0;
+      state.scoreB = 0;
+      state.progressA = 0;
+      state.progressB = 0;
+      state.correctA = 0;
+      state.correctB = 0;
+
+      el.btnStartLabel.textContent = "Mulai Ulang";
+      renderAll();
+    }
+
+    function resetRace() {
+      sound.ensureContext();
+      hideBanner();
+      el.feedbackContainer.innerHTML = "";
+
+      state.status = "lobby";
+      state.currentTeam = "A";
+      state.deck = [];
+      state.questionIndex = 0;
+      state.answeredCurrent = false;
+      state.scoreA = 0;
+      state.scoreB = 0;
+      state.progressA = 0;
+      state.progressB = 0;
+      state.correctA = 0;
+      state.correctB = 0;
+
+      el.btnStartLabel.textContent = "Mulai";
+      renderAll();
+    }
+
+    function handleSelectOption(selectedIdx) {
+      if (state.status !== "playing" || state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      sound.ensureContext();
+
+      const q = state.deck[state.questionIndex];
+      const isCorrect = selectedIdx === q.answerIndex;
+      const team = state.currentTeam;
+
+      if (isCorrect) {
+        if (team === "A") {
+          state.scoreA += POINTS_PER_CORRECT;
+          state.correctA += 1;
+          state.progressA = Math.min(FINISH_STEPS, state.progressA + 1);
+        } else {
+          state.scoreB += POINTS_PER_CORRECT;
+          state.correctB += 1;
+          state.progressB = Math.min(FINISH_STEPS, state.progressB + 1);
+        }
+        sound.playCorrect();
+        triggerChickenHop(team);
+        showFeedbackToast(`✅ Benar! Ayam Tim ${team} maju +10% & +${POINTS_PER_CORRECT} poin`, true);
+      } else {
+        sound.playWrong();
+        showFeedbackToast(`❌ Kurang tepat! Jawaban benar: ${q.options[q.answerIndex]}`, false);
+      }
+
+      renderOptionsState(selectedIdx, q.answerIndex);
+      renderScoreAndTrack();
+
+      el.explanationText.textContent = q.explanation;
+      el.explanationBox.classList.remove("hidden");
+    }
+
+    function handleNextStep() {
+      if (state.status !== "playing") return;
+
+      const reachedFinish = state.progressA >= FINISH_STEPS || state.progressB >= FINISH_STEPS;
+      const isLastQuestion = state.questionIndex >= state.deck.length - 1;
+
+      if (reachedFinish || isLastQuestion) {
+        state.status = "finished";
+        sound.playWin();
+        renderAll();
+        return;
+      }
+
+      state.currentTeam = state.currentTeam === "A" ? "B" : "A";
+      state.questionIndex += 1;
+      state.answeredCurrent = false;
+      renderAll();
+    }
+
+    function renderScoreAndTrack() {
+      const pctA = Math.round((state.progressA / FINISH_STEPS) * 100);
+      const pctB = Math.round((state.progressB / FINISH_STEPS) * 100);
+
+      el.scoreA.textContent = state.scoreA;
+      el.scoreB.textContent = state.scoreB;
+      el.progressTextA.textContent = `${pctA}%`;
+      el.progressTextB.textContent = `${pctB}%`;
+      el.correctTextA.textContent = state.correctA;
+      el.correctTextB.textContent = state.correctB;
+
+      const visualLeftA = Math.min(90, pctA * 0.9);
+      const visualLeftB = Math.min(90, pctB * 0.9);
+      el.chickenA.style.left = `${visualLeftA}%`;
+      el.chickenB.style.left = `${visualLeftB}%`;
+
+      const totalQ = state.deck.length || ANIMAL_QUESTIONS.length;
+      const shownNum = state.status === "lobby" ? 0 : Math.min(totalQ, state.questionIndex + 1);
+      el.questionCounter.textContent = `${shownNum}/${totalQ}`;
+
+      const isPlayingA = state.status === "playing" && state.currentTeam === "A";
+      const isPlayingB = state.status === "playing" && state.currentTeam === "B";
+
+      el.badgeTurnA.classList.toggle("hidden", !isPlayingA);
+      el.badgeTurnB.classList.toggle("hidden", !isPlayingB);
+
+      el.cardTeamA.classList.toggle("ring-2", isPlayingA);
+      el.cardTeamA.classList.toggle("ring-rose-400", isPlayingA);
+      el.cardTeamB.classList.toggle("ring-2", isPlayingB);
+      el.cardTeamB.classList.toggle("ring-sky-400", isPlayingB);
+
+      if (state.status === "lobby") {
+        el.raceStatusPill.textContent = "SIAP MULAI";
+        el.raceStatusPill.className = "px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-extrabold text-[10px] sm:text-xs";
+      } else if (state.status === "playing") {
+        el.raceStatusPill.textContent = `GILIRAN TIM ${state.currentTeam}`;
+        el.raceStatusPill.className = state.currentTeam === "A"
+          ? "px-2 py-0.5 rounded-full bg-rose-500 text-white font-extrabold text-[10px] sm:text-xs"
+          : "px-2 py-0.5 rounded-full bg-sky-500 text-white font-extrabold text-[10px] sm:text-xs";
+      } else {
+        el.raceStatusPill.textContent = "BALAPAN SELESAI";
+        el.raceStatusPill.className = "px-2 py-0.5 rounded-full bg-emerald-300 text-slate-950 font-extrabold text-[10px] sm:text-xs";
+      }
+    }
+
+    function renderQuestionPanel() {
+      if (state.status !== "playing") return;
+
+      const q = state.deck[state.questionIndex];
+      const letters = ["A", "B", "C", "D"];
+
+      if (state.currentTeam === "A") {
+        el.activeTurnBanner.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-100 text-rose-800 font-display font-bold text-xs sm:text-base";
+        el.activeTurnText.textContent = "Giliran Tim A (Merah) Menjawab";
+      } else {
+        el.activeTurnBanner.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-display font-bold text-xs sm:text-base";
+        el.activeTurnText.textContent = "Giliran Tim B (Biru) Menjawab";
+      }
+
+      el.questionTypeBadge.textContent = q.category;
+      el.questionClueBox.textContent = q.clue;
+      el.questionSubtitle.textContent = `Question #${state.questionIndex + 1} of ${state.deck.length}`;
+      el.questionText.textContent = q.question;
+      el.questionTranslation.textContent = q.translation;
+
+      el.explanationBox.classList.add("hidden");
+      el.optionsGrid.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.optionIndex = String(idx);
+        btn.className =
+          "option-btn btn-3d min-h-[50px] sm:min-h-[62px] w-full px-3 sm:px-4 py-2.5 rounded-xl sm:rounded-2xl bg-white hover:bg-amber-50 active:bg-amber-100 border-2 border-slate-200 hover:border-amber-400 shadow-[0_3px_0_#e2e8f0] flex items-center gap-2.5 text-left transition cursor-pointer";
+
+        const badge = document.createElement("span");
+        badge.className =
+          "option-letter w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-slate-100 text-slate-800 font-display font-bold text-sm sm:text-lg flex items-center justify-center shrink-0";
+        badge.textContent = letters[idx];
+
+        const label = document.createElement("span");
+        label.className = "font-bold text-sm sm:text-lg text-slate-800 leading-snug break-words";
+        label.textContent = optText;
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+
+        btn.addEventListener("click", () => handleSelectOption(idx));
+        el.optionsGrid.appendChild(btn);
+      });
+    }
+
+    function renderOptionsState(selectedIdx, correctIdx) {
+      const buttons = el.optionsGrid.querySelectorAll(".option-btn");
+      buttons.forEach((btn) => {
+        const idx = Number(btn.dataset.optionIndex);
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-amber-50", "hover:border-amber-400", "cursor-pointer");
+
+        const letterBadge = btn.querySelector(".option-letter");
+
+        if (idx === correctIdx) {
+          btn.className =
+            "option-btn min-h-[50px] sm:min-h-[62px] w-full px-3 sm:px-4 py-2.5 rounded-xl sm:rounded-2xl bg-emerald-50 border-2 border-emerald-500 shadow-[0_3px_0_#10b981] flex items-center gap-2.5 text-left";
+          letterBadge.className =
+            "option-letter w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-600 text-white font-display font-bold text-sm sm:text-lg flex items-center justify-center shrink-0";
+        } else if (idx === selectedIdx && selectedIdx !== correctIdx) {
+          btn.className =
+            "option-btn min-h-[50px] sm:min-h-[62px] w-full px-3 sm:px-4 py-2.5 rounded-xl sm:rounded-2xl bg-rose-50 border-2 border-rose-500 shadow-[0_3px_0_#f43f5e] flex items-center gap-2.5 text-left";
+          letterBadge.className =
+            "option-letter w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-rose-600 text-white font-display font-bold text-sm sm:text-lg flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add("opacity-60");
+        }
+      });
+    }
+
+    function renderFinishedPanel() {
+      const pctA = Math.round((state.progressA / FINISH_STEPS) * 100);
+      const pctB = Math.round((state.progressB / FINISH_STEPS) * 100);
+
+      el.finalScoreA.textContent = `${state.scoreA} pts`;
+      el.finalScoreB.textContent = `${state.scoreB} pts`;
+      el.finalPosA.textContent = `Posisi: ${pctA}% (${state.correctA} benar)`;
+      el.finalPosB.textContent = `Posisi: ${pctB}% (${state.correctB} benar)`;
+
+      if (state.progressA > state.progressB || (state.progressA === state.progressB && state.scoreA > state.scoreB)) {
+        el.winnerBadge.textContent = "JUARA BALAP AYAM";
+        el.winnerBadge.className = "inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-xs sm:text-sm mb-2";
+        el.winnerTitle.textContent = "🎉 Tim A (Merah) Menang!";
+        el.winnerSubtitle.textContent = "Ayam Tim A melesat paling depan dalam kuis Name of Animal!";
+      } else if (state.progressB > state.progressA || (state.progressA === state.progressB && state.scoreB > state.scoreA)) {
+        el.winnerBadge.textContent = "JUARA BALAP AYAM";
+        el.winnerBadge.className = "inline-block px-4 py-1 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm mb-2";
+        el.winnerTitle.textContent = "🎉 Tim B (Biru) Menang!";
+        el.winnerSubtitle.textContent = "Ayam Tim B melesat paling depan dalam kuis Name of Animal!";
+      } else {
+        el.winnerBadge.textContent = "HASIL SEIMBANG";
+        el.winnerBadge.className = "inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm mb-2";
+        el.winnerTitle.textContent = "🤝 Pertandingan Seri (Tie)!";
+        el.winnerSubtitle.textContent = "Kedua tim tampil luar biasa dengan skor dan progres yang sama kuat!";
+      }
+    }
+
+    function renderAll() {
+      renderScoreAndTrack();
+
+      el.stateLobby.classList.toggle("hidden", state.status !== "lobby");
+      el.statePlaying.classList.toggle("hidden", state.status !== "playing");
+      el.stateFinished.classList.toggle("hidden", state.status !== "finished");
+
+      if (state.status === "playing") {
+        renderQuestionPanel();
+      } else if (state.status === "finished") {
+        renderFinishedPanel();
+      }
+    }
+
+    async function toggleFullscreen() {
+      try {
+        const doc = document;
+        const target = document.getElementById("app-wrapper") || document.documentElement;
+        const isFull = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
+
+        if (!isFull) {
+          if (target.requestFullscreen) {
+            await target.requestFullscreen();
+          } else if (target.webkitRequestFullscreen) {
+            target.webkitRequestFullscreen();
+          } else {
+            showBanner("Mode layar penuh tidak didukung di browser atau frame ini.");
+          }
+        } else {
+          if (doc.exitFullscreen) {
+            await doc.exitFullscreen();
+          } else if (doc.webkitExitFullscreen) {
+            doc.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        showBanner("Layar penuh diblokir oleh kebijakan frame/browser. Anda tetap bisa memainkan game langsung di halaman ini.");
+      }
+      updateFullscreenButtonLabel();
+    }
+
+    function updateFullscreenButtonLabel() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      el.btnFullscreenLabel.textContent = isFull ? "Keluar" : "Penuh";
+    }
+
+    function toggleSound() {
+      sound.enabled = !sound.enabled;
+      if (sound.enabled) {
+        sound.ensureContext();
+        el.soundIcon.textContent = "🔊";
+        el.soundLabel.textContent = "Suara";
+      } else {
+        el.soundIcon.textContent = "🔇";
+        el.soundLabel.textContent = "Bisukan";
+      }
+    }
+
+    el.btnStart.addEventListener("click", startNewRace);
+    el.btnLobbyStart.addEventListener("click", startNewRace);
+    el.btnPlayAgain.addEventListener("click", startNewRace);
+    el.btnReset.addEventListener("click", resetRace);
+    el.btnNextQuestion.addEventListener("click", handleNextStep);
+    el.btnFullscreen.addEventListener("click", toggleFullscreen);
+    el.btnSound.addEventListener("click", toggleSound);
+    el.btnCloseBanner.addEventListener("click", hideBanner);
+
+    document.addEventListener("fullscreenchange", updateFullscreenButtonLabel);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenButtonLabel);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
